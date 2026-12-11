@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://bailey3039.github.io/invoicesheet/sitemap.xml
