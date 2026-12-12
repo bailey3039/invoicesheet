@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invoice Discount Allocation Calculator — Split a Whole-Invoice Discount Across Line Items, Free &amp; Local</title>
+<meta name="description" content="Split a whole-invoice discount across line items in proportion to each line amount, rounded to the cent with any remainder going to the largest line so the allocated total matches the discount exactly. Free, local, nothing uploaded.">
+<link rel="canonical" href="https://bailey3039.github.io/invoicesheet/discount-allocation.html">
+<meta property="og:title" content="Invoice Discount Allocation Calculator — Free, Local, No Upload">
+<meta property="og:description" content="Allocate a whole-invoice discount (amount or percentage) across invoice line items proportionally, rounded to the cent, remainder to the largest line.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bailey3039.github.io/invoicesheet/discount-allocation.html">
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1a1a2e;background:#f7f8fa;line-height:1.6}
+main{max-width:760px;margin:0 auto;padding:48px 20px}
+h1{font-size:2rem;margin:0 0 8px}.tag{color:#444}
+section{background:#fff;border-radius:12px;padding:24px;margin:24px 0;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+label{display:block;margin:14px 0 4px;font-weight:600}
+input,textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid #bbb;border-radius:8px;font:inherit}
+button{background:#111;color:#fff;border:0;padding:12px 22px;border-radius:8px;font-weight:600;cursor:pointer;margin:16px 8px 0 0}
+#result{white-space:pre-wrap;background:#f0f4f0;border-radius:8px;padding:16px;margin-top:16px}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Invoice Discount Allocation Calculator","applicationCategory":"FinanceApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+</script>
+</head>
+<body>
+<main>
+<h1>Invoice Discount Allocation Calculator — Free, Local, No Upload</h1>
+<p class="tag">Split a <strong>whole-invoice discount</strong> across its line items in proportion to each line amount. Each share is rounded to the cent, and any rounding remainder goes to the largest line, so the allocated shares always add up to the discount exactly. Everything is calculated locally in your browser — nothing is uploaded. This page is a calculator only; it is not an invoice generator.</p>
+<section>
+<label for="lines">Line item amounts (one amount per line) *</label>
+<textarea id="lines" rows="5" placeholder="e.g.&#10;300&#10;200&#10;100"></textarea>
+<label for="discount">Whole-invoice discount amount</label>
+<input id="discount" type="number" min="0" step="0.01" placeholder="e.g. 60">
+<label for="rate">…or discount rate (%) — if filled in, the rate is used instead of the amount</label>
+<input id="rate" type="number" min="0" max="100" step="0.01" placeholder="e.g. 10">
+<label for="currency">Currency (optional)</label>
+<input id="currency" type="text" placeholder="e.g. USD">
+<button id="check" type="button">Allocate discount</button>
+<button id="copy" type="button">Copy result</button>
+<div id="result">Enter the line amounts and a discount, then press “Allocate discount”.</div>
+</section>
+<section>
+<h2>How it works</h2>
+<p>Subtotal = sum of the line amounts. Each line's share = discount × (line amount ÷ subtotal), rounded to the nearest cent. If the rounded shares do not add up to the discount, the difference (a cent or two) is added to or taken from the largest line, so the allocated total equals the discount exactly and each line's net amount = line amount − allocated share. Negative amounts, empty lines, and a discount larger than the subtotal are rejected with an error instead of being silently adjusted.</p>
+</section>
+<section>
+<h2>FAQ</h2>
+<p><strong>Is my data uploaded?</strong> No. The calculation runs locally in your browser; no invoice data leaves this page.</p>
+<p><strong>Why does the largest line absorb the rounding remainder?</strong> Proportional shares rarely land on exact cents. Putting the one-or-two-cent difference on the largest line keeps every other line clean and guarantees the shares sum to the whole-invoice discount.</p>
+<p><strong>Is this an invoice generator?</strong> No — it is not an invoice generator. It only checks how an existing invoice's discount splits across its lines.</p>
+<p><strong>How do I extract many invoices at once?</strong> Try the free browser version of InvoiceSheet (one PDF to CSV) at <a href="https://potentially-jack-250.rehost.page/">potentially-jack-250.rehost.page</a>, or the full InvoiceSheet — batch-convert invoice PDFs to Excel locally — for $29 at <a href="https://payhip.com/b/RpDMK">payhip.com/b/RpDMK</a> or on Gumroad at <a href="https://bailey3039.gumroad.com/l/mgbptm">bailey3039.gumroad.com/l/mgbptm</a>. These are our own products.</p>
+</section>
+</main>
+<script>
+function allocateDiscount(linesText, discountAmount, discountRate) {
+  var lines = String(linesText || "").split(/\r?\n/).map(function(s){return s.trim();}).filter(function(s){return s !== "";});
+  if (lines.length === 0) return {error: "Please enter at least one line item amount."};
+  var cents = [];
+  for (var i = 0; i < lines.length; i++) {
+    var v = Number(lines[i].replace(/,/g, ""));
+    if (!isFinite(v) || v < 0) return {error: "Line " + (i + 1) + " is not a valid non-negative amount."};
+    cents.push(Math.round(v * 100));
+  }
+  var subtotal = cents.reduce(function(a, b){return a + b;}, 0);
+  if (subtotal <= 0) return {error: "The line amounts must add up to more than zero."};
+  var discount;
+  var rateText = String(discountRate === null || discountRate === undefined ? "" : discountRate).trim();
+  if (rateText !== "") {
+    var rate = Number(rateText);
+    if (!isFinite(rate) || rate < 0 || rate > 100) return {error: "Discount rate must be between 0 and 100 percent."};
+    discount = Math.round(subtotal * rate / 100);
+  } else {
+    var amtText = String(discountAmount === null || discountAmount === undefined ? "" : discountAmount).trim();
+    if (amtText === "") return {error: "Please enter a discount amount or a discount rate."};
+    var amt = Number(amtText.replace(/,/g, ""));
+    if (!isFinite(amt) || amt < 0) return {error: "Discount amount must be a valid non-negative amount."};
+    discount = Math.round(amt * 100);
+  }
+  if (discount > subtotal) return {error: "The discount cannot be larger than the invoice subtotal."};
+  var shares = cents.map(function(c){ return Math.round(discount * c / subtotal); });
+  var diff = discount - shares.reduce(function(a, b){return a + b;}, 0);
+  if (diff !== 0) {
+    var largest = 0;
+    for (var j = 1; j < cents.length; j++) { if (cents[j] > cents[largest]) largest = j; }
+    shares[largest] += diff;
+  }
+  var rows = cents.map(function(c, k){
+    return {amount: c / 100, allocated: shares[k] / 100, net: (c - shares[k]) / 100};
+  });
+  return {rows: rows, subtotal: subtotal / 100, discount: discount / 100, total: (subtotal - discount) / 100};
+}
+if (typeof document !== "undefined") {
+  document.getElementById("check").addEventListener("click", function() {
+    var cur = document.getElementById("currency").value.trim();
+    var r = allocateDiscount(document.getElementById("lines").value,
+      document.getElementById("discount").value, document.getElementById("rate").value);
+    var el = document.getElementById("result");
+    if (r.error) { el.textContent = r.error; return; }
+    var u = cur ? " " + cur : "";
+    var out = r.rows.map(function(row, k){
+      return "Line " + (k + 1) + ": amount " + row.amount.toFixed(2) + u +
+        " − allocated discount " + row.allocated.toFixed(2) + u +
+        " = net " + row.net.toFixed(2) + u;
+    });
+    out.push("Subtotal: " + r.subtotal.toFixed(2) + u);
+    out.push("Whole-invoice discount: " + r.discount.toFixed(2) + u);
+    out.push("Total after discount: " + r.total.toFixed(2) + u);
+    el.textContent = out.join("\n");
+  });
+  document.getElementById("copy").addEventListener("click", function() {
+    var text = document.getElementById("result").textContent;
+    if (navigator.clipboard) navigator.clipboard.writeText(text);
+  });
+}
+</script>
+</body>
+</html>
