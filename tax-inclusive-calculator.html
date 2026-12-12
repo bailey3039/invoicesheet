@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tax-Inclusive Price Calculator — Reverse Tax From a Gross Invoice Total</title>
+<meta name="description" content="Free tax-inclusive calculator: enter a gross (tax-included) invoice total and tax rate to reverse out the net amount and tax, per line, rounded to cents. Runs locally in your browser, no upload.">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Tax-Inclusive Price Calculator","applicationCategory":"FinanceApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Reverse the net amount and tax from a tax-inclusive invoice total, per line, locally in your browser. No upload."}
+</script>
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1a1a2e;background:#f7f8fa;line-height:1.6}
+main{max-width:760px;margin:0 auto;padding:48px 20px}
+h1{font-size:2rem;margin:0 0 8px}.tag{font-size:1.1rem;color:#444}
+section{background:#fff;border-radius:12px;padding:24px;margin:24px 0;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+label{display:block;font-weight:600;margin:12px 0 4px}
+input,textarea{font-size:1.1rem;padding:10px;border:1px solid #bbb;border-radius:8px;width:100%;box-sizing:border-box}
+button{background:#111;color:#fff;border:0;padding:12px 22px;border-radius:8px;font-weight:600;cursor:pointer;margin-top:16px}
+#result{background:#f0f7f2;border:1px solid #0a7d3b;border-radius:8px;padding:16px;margin-top:20px;min-height:1.6em;white-space:pre-wrap}
+#result.error{background:#fdf0f0;border-color:#b3261e}
+.cta{display:inline-block;background:#111;color:#fff;padding:12px 22px;border-radius:8px;text-decoration:none;font-weight:600;margin:8px 8px 8px 0}
+.cta.free{background:#fff;color:#0a7d3b;border:2px solid #0a7d3b}
+footer{max-width:760px;margin:0 auto;padding:24px 20px 48px;color:#555;font-size:.95rem}
+</style>
+</head>
+<body>
+<main>
+<h1>Tax-Inclusive Price Calculator</h1>
+<p class="tag">Got an invoice total that already includes tax? Enter the gross amount(s) and the tax rate to reverse out the net (before-tax) amount and the tax itself. Everything is calculated locally in your browser; nothing is uploaded.</p>
+<section>
+<label for="lines">Tax-inclusive amount(s) — one per line</label>
+<textarea id="lines" rows="4" inputmode="decimal">121.00
+60.50</textarea>
+<label for="rate">Tax rate (%)</label>
+<input id="rate" type="number" min="0" max="100" step="0.01" value="21" inputmode="decimal">
+<button id="calc" type="button">Reverse the tax</button>
+<div id="result" aria-live="polite"></div>
+<p>Rounding: each line's net amount is rounded to the nearest cent (half up), and that line's tax is the gross minus the rounded net — so net + tax always equals the tax-inclusive total exactly, line by line and in total.</p>
+</section>
+<section>
+<h2>How it works</h2>
+<p>Net = gross ÷ (1 + rate ÷ 100). For example, 121.00 at 21% tax reverses to a net of 100.00 plus 21.00 tax. A 0% rate returns the gross unchanged with zero tax.</p>
+<h2>FAQ</h2>
+<p><strong>Is my data uploaded anywhere?</strong> No. The calculation runs entirely in your browser tab.</p>
+<p><strong>Can I check several invoice lines at once?</strong> Yes — put one tax-inclusive amount per line; each line and the total are shown.</p>
+<p><strong>What if the amounts have different tax rates?</strong> Run the calculator once per rate, grouping lines that share a rate.</p>
+</section>
+<section>
+<h2>Turn invoice PDFs into Excel</h2>
+<p>InvoiceSheet converts supplier invoice PDFs into one clean Excel workbook — locally, no upload. It is a PDF-to-Excel batch tool, not an invoice generator.</p>
+<p><a class="cta free" href="https://potentially-jack-250.rehost.page/">Try the free single-file version</a>
+<a class="cta" href="https://payhip.com/b/RpDMK">Get the full toolkit — $29 one-time</a>
+<a class="cta" href="https://bailey3039.gumroad.com/l/mgbptm">Also on Gumroad — $29</a></p>
+</section>
+</main>
+<footer>Free tool by InvoiceSheet Tools. Disclosure: the $29 links above are our own product; this calculator is free and needs no account.</footer>
+<script>
+function reverseTax(amounts, ratePercent) {
+  if (!Array.isArray(amounts) || amounts.length === 0) throw new Error('Enter at least one tax-inclusive amount.');
+  if (typeof ratePercent !== 'number' || !isFinite(ratePercent)) throw new Error('Enter a numeric tax rate.');
+  if (ratePercent < 0 || ratePercent > 100) throw new Error('Tax rate must be between 0% and 100%.');
+  var lines = amounts.map(function (a, i) {
+    if (typeof a !== 'number' || !isFinite(a)) throw new Error('Line ' + (i + 1) + ' is not a number.');
+    if (a < 0) throw new Error('Line ' + (i + 1) + ' is negative; amounts must be 0 or more.');
+    var grossCents = Math.round(a * 100);
+    var netCents = Math.round(grossCents / (1 + ratePercent / 100));
+    var taxCents = grossCents - netCents;
+    return { gross: grossCents / 100, net: netCents / 100, tax: taxCents / 100 };
+  });
+  var totals = lines.reduce(function (t, l) {
+    return { gross: t.gross + Math.round(l.gross * 100), net: t.net + Math.round(l.net * 100), tax: t.tax + Math.round(l.tax * 100) };
+  }, { gross: 0, net: 0, tax: 0 });
+  return { lines: lines, total: { gross: totals.gross / 100, net: totals.net / 100, tax: totals.tax / 100 } };
+}
+function fmt(n) { return n.toFixed(2); }
+if (typeof document !== 'undefined') {
+  document.getElementById('calc').addEventListener('click', function () {
+    var out = document.getElementById('result');
+    try {
+      var raw = document.getElementById('lines').value.split(/\n/).map(function (s) { return s.trim(); }).filter(function (s) { return s !== ''; });
+      if (raw.length === 0) throw new Error('Enter at least one tax-inclusive amount.');
+      var amounts = raw.map(function (s) { return Number(s.replace(/,/g, '')); });
+      var rate = Number(document.getElementById('rate').value);
+      var r = reverseTax(amounts, rate);
+      var text = r.lines.map(function (l, i) {
+        return 'Line ' + (i + 1) + ': gross ' + fmt(l.gross) + ' = net ' + fmt(l.net) + ' + tax ' + fmt(l.tax);
+      }).join('\n');
+      text += '\nTotal: gross ' + fmt(r.total.gross) + ' = net ' + fmt(r.total.net) + ' + tax ' + fmt(r.total.tax);
+      out.textContent = text;
+      out.className = '';
+    } catch (e) {
+      out.textContent = 'Error: ' + e.message;
+      out.className = 'error';
+    }
+  });
+}
+if (typeof module !== 'undefined' && module.exports) module.exports = { reverseTax: reverseTax };
+</script>
+</body>
+</html>
