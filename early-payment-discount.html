@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Early Payment Discount Calculator — 2/10 Net 30 Cash Discount &amp; Annualized Cost, Free &amp; Local</title>
+<meta name="description" content="Calculate an early payment (cash) discount such as 2/10 net 30: discount amount, amount to pay early, the annualized cost of skipping the discount, and the discount and net due dates. Free, local, nothing uploaded.">
+<link rel="canonical" href="https://bailey3039.github.io/invoicesheet/early-payment-discount.html">
+<meta property="og:title" content="Early Payment Discount Calculator — Free, Local, No Upload">
+<meta property="og:description" content="Work out a 2/10 net 30 style early payment discount, what you pay if you take it, and the annualized cost of paying late instead.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bailey3039.github.io/invoicesheet/early-payment-discount.html">
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1a1a2e;background:#f7f8fa;line-height:1.6}
+main{max-width:760px;margin:0 auto;padding:48px 20px}
+h1{font-size:2rem;margin:0 0 8px}.tag{color:#444}
+section{background:#fff;border-radius:12px;padding:24px;margin:24px 0;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+label{display:block;margin:14px 0 4px;font-weight:600}
+input{width:100%;box-sizing:border-box;padding:10px;border:1px solid #bbb;border-radius:8px;font:inherit}
+button{background:#111;color:#fff;border:0;padding:12px 22px;border-radius:8px;font-weight:600;cursor:pointer;margin:16px 8px 0 0}
+#result{white-space:pre-wrap;background:#f0f4f0;border-radius:8px;padding:16px;margin-top:16px}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Early Payment Discount Calculator","applicationCategory":"FinanceApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+</script>
+</head>
+<body>
+<main>
+<h1>Early Payment Discount Calculator — Free, Local, No Upload</h1>
+<p class="tag">Check an <strong>early payment (cash) discount</strong> such as <strong>2/10 net 30</strong> — 2% off if you pay within 10 days, otherwise the full amount is due in 30 days. This page works out the discount amount, what you actually pay if you take it, the <strong>annualized cost of skipping the discount</strong>, and both due dates. Everything is calculated locally in your browser — nothing is uploaded. This page is a calculator only; it is not an invoice generator.</p>
+<section>
+<label for="amount">Invoice amount *</label>
+<input id="amount" type="number" min="0" step="0.01" placeholder="e.g. 1000">
+<label for="terms">Discount terms (optional — fills in the three fields below)</label>
+<input id="terms" type="text" placeholder="e.g. 2/10 net 30">
+<label for="rate">Discount rate (%)</label>
+<input id="rate" type="number" min="0" max="100" step="0.01" placeholder="e.g. 2">
+<label for="discountDays">Discount period (days)</label>
+<input id="discountDays" type="number" min="0" step="1" placeholder="e.g. 10">
+<label for="netDays">Net period (days)</label>
+<input id="netDays" type="number" min="1" step="1" placeholder="e.g. 30">
+<label for="invoiceDate">Invoice date (optional, for the two due dates)</label>
+<input id="invoiceDate" type="date">
+<label for="currency">Currency (optional)</label>
+<input id="currency" type="text" placeholder="e.g. USD">
+<button id="check" type="button">Calculate discount</button>
+<button id="copy" type="button">Copy result</button>
+<div id="result">Enter the invoice amount and the discount terms, then press “Calculate discount”.</div>
+</section>
+<section>
+<h2>How it works</h2>
+<p>Discount amount = invoice amount × discount rate, rounded to the nearest cent; amount to pay early = invoice amount − discount amount, so the two always add back up to the invoice amount exactly. The annualized cost of skipping the discount is (rate ÷ (100 − rate)) × (365 ÷ (net days − discount days)) — for 2/10 net 30 that is (2 ÷ 98) × (365 ÷ 20) ≈ 37.24% a year, which is why taking the discount usually beats leaving the cash in the bank. If you give an invoice date, the discount deadline is that date plus the discount period and the net due date is that date plus the net period. Negative amounts, a rate over 100%, a discount period that is not shorter than the net period, and empty fields are rejected with an error instead of being silently adjusted.</p>
+</section>
+<section>
+<h2>FAQ</h2>
+<p><strong>Is my data uploaded?</strong> No. The calculation runs locally in your browser; no invoice data leaves this page.</p>
+<p><strong>What does 2/10 net 30 mean?</strong> You may deduct 2% if you pay within 10 days of the invoice date; otherwise the full amount is due within 30 days.</p>
+<p><strong>Is this an invoice generator?</strong> No — it is not an invoice generator. It only checks the discount terms on an existing invoice.</p>
+<p><strong>How do I extract many invoices at once?</strong> Try the free browser version of InvoiceSheet (one PDF to CSV) at <a href="https://potentially-jack-250.rehost.page/">potentially-jack-250.rehost.page</a>, or the full InvoiceSheet — batch-convert invoice PDFs to Excel locally — for $29 at <a href="https://payhip.com/b/RpDMK">payhip.com/b/RpDMK</a> or on Gumroad at <a href="https://bailey3039.gumroad.com/l/mgbptm">bailey3039.gumroad.com/l/mgbptm</a>. These are our own products.</p>
+</section>
+</main>
+<script>
+function parseTerms(terms) {
+  var m = String(terms || "").trim().match(/^(\d+(?:\.\d+)?)\s*\/\s*(\d+)\s*(?:net\s*)?(\d+)$/i);
+  if (!m) return null;
+  return {rate: Number(m[1]), discountDays: Number(m[2]), netDays: Number(m[3])};
+}
+function earlyPaymentDiscount(amountText, rateText, discountDaysText, netDaysText, invoiceDateText) {
+  var amtRaw = String(amountText === null || amountText === undefined ? "" : amountText).trim();
+  if (amtRaw === "") return {error: "Please enter the invoice amount."};
+  var amount = Number(amtRaw.replace(/,/g, ""));
+  if (!isFinite(amount) || amount <= 0) return {error: "Invoice amount must be a valid amount greater than zero."};
+  var fields = [["Discount rate", rateText], ["Discount period", discountDaysText], ["Net period", netDaysText]];
+  for (var i = 0; i < fields.length; i++) {
+    if (String(fields[i][1] === null || fields[i][1] === undefined ? "" : fields[i][1]).trim() === "")
+      return {error: "Please enter the " + fields[i][0].toLowerCase() + " (or fill in terms like 2/10 net 30)."};
+  }
+  var rate = Number(rateText), discountDays = Number(discountDaysText), netDays = Number(netDaysText);
+  if (!isFinite(rate) || rate < 0 || rate > 100) return {error: "Discount rate must be between 0 and 100 percent."};
+  if (!isFinite(discountDays) || discountDays < 0 || Math.floor(discountDays) !== discountDays)
+    return {error: "Discount period must be a whole number of days, zero or more."};
+  if (!isFinite(netDays) || netDays <= 0 || Math.floor(netDays) !== netDays)
+    return {error: "Net period must be a whole number of days greater than zero."};
+  if (discountDays >= netDays) return {error: "The discount period must be shorter than the net period."};
+  var amountCents = Math.round(amount * 100);
+  var discountCents = Math.round(amountCents * rate / 100);
+  var payCents = amountCents - discountCents;
+  var annualized = rate >= 100 ? null : (rate / (100 - rate)) * (365 / (netDays - discountDays)) * 100;
+  var discountDate = null, netDate = null;
+  var dateRaw = String(invoiceDateText || "").trim();
+  if (dateRaw !== "") {
+    var dm = dateRaw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!dm) return {error: "Invoice date must be a valid date."};
+    var base = Date.UTC(Number(dm[1]), Number(dm[2]) - 1, Number(dm[3]));
+    var check = new Date(base);
+    if (check.getUTCFullYear() !== Number(dm[1]) || check.getUTCMonth() !== Number(dm[2]) - 1 || check.getUTCDate() !== Number(dm[3]))
+      return {error: "Invoice date must be a valid date."};
+    discountDate = new Date(base + discountDays * 86400000).toISOString().slice(0, 10);
+    netDate = new Date(base + netDays * 86400000).toISOString().slice(0, 10);
+  }
+  return {amount: amountCents / 100, rate: rate, discountDays: discountDays, netDays: netDays,
+    discount: discountCents / 100, payEarly: payCents / 100, annualized: annualized,
+    discountDate: discountDate, netDate: netDate};
+}
+if (typeof document !== "undefined") {
+  document.getElementById("terms").addEventListener("input", function() {
+    var t = parseTerms(this.value);
+    if (!t) return;
+    document.getElementById("rate").value = t.rate;
+    document.getElementById("discountDays").value = t.discountDays;
+    document.getElementById("netDays").value = t.netDays;
+  });
+  document.getElementById("check").addEventListener("click", function() {
+    var cur = document.getElementById("currency").value.trim();
+    var r = earlyPaymentDiscount(document.getElementById("amount").value,
+      document.getElementById("rate").value, document.getElementById("discountDays").value,
+      document.getElementById("netDays").value, document.getElementById("invoiceDate").value);
+    var el = document.getElementById("result");
+    if (r.error) { el.textContent = r.error; return; }
+    var u = cur ? " " + cur : "";
+    var out = [
+      "Invoice amount: " + r.amount.toFixed(2) + u,
+      "Terms: " + r.rate + "/" + r.discountDays + " net " + r.netDays,
+      "Discount if paid early: " + r.discount.toFixed(2) + u,
+      "Amount to pay early: " + r.payEarly.toFixed(2) + u,
+      "Annualized cost of skipping the discount: " + (r.annualized === null ? "n/a (100% discount)" : r.annualized.toFixed(2) + "%")
+    ];
+    if (r.discountDate) {
+      out.push("Pay by (discount deadline): " + r.discountDate);
+      out.push("Net due date: " + r.netDate);
+    }
+    el.textContent = out.join("\n");
+  });
+  document.getElementById("copy").addEventListener("click", function() {
+    var text = document.getElementById("result").textContent;
+    if (navigator.clipboard) navigator.clipboard.writeText(text);
+  });
+}
+</script>
+</body>
+</html>
