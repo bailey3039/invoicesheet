@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invoice Installment Schedule Calculator — Split an Invoice into Payments, Free &amp; Local</title>
+<meta name="description" content="Split an invoice total into an installment payment schedule: equal payments rounded to the cent with any remainder on the last payment, due dates weekly, every two weeks or monthly, optional down payment. Free, local, nothing uploaded.">
+<link rel="canonical" href="https://bailey3039.github.io/invoicesheet/installment-schedule.html">
+<meta property="og:title" content="Invoice Installment Schedule Calculator — Free, Local, No Upload">
+<meta property="og:description" content="Work out an installment plan for an invoice: payment amounts that add up to the total exactly, plus every due date.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bailey3039.github.io/invoicesheet/installment-schedule.html">
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1a1a2e;background:#f7f8fa;line-height:1.6}
+main{max-width:760px;margin:0 auto;padding:48px 20px}
+h1{font-size:2rem;margin:0 0 8px}.tag{color:#444}
+section{background:#fff;border-radius:12px;padding:24px;margin:24px 0;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+label{display:block;margin:14px 0 4px;font-weight:600}
+input,select{width:100%;box-sizing:border-box;padding:10px;border:1px solid #bbb;border-radius:8px;font:inherit}
+button{background:#111;color:#fff;border:0;padding:12px 22px;border-radius:8px;font-weight:600;cursor:pointer;margin:16px 8px 0 0}
+#result{white-space:pre-wrap;background:#f0f4f0;border-radius:8px;padding:16px;margin-top:16px}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Invoice Installment Schedule Calculator","applicationCategory":"FinanceApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+</script>
+</head>
+<body>
+<main>
+<h1>Invoice Installment Schedule Calculator — Free, Local, No Upload</h1>
+<p class="tag">Split an invoice total into an <strong>installment payment schedule</strong>: equal payments rounded to the cent, with any rounding remainder on the last payment so the installments always add up to the invoice total exactly. Pick a first due date and a weekly, every-two-weeks or monthly interval, and optionally take a down payment off the top. Everything is calculated locally in your browser — nothing is uploaded. This page is a calculator only; it is not an invoice generator.</p>
+<section>
+<label for="total">Invoice total *</label>
+<input id="total" type="number" min="0" step="0.01" placeholder="e.g. 1200">
+<label for="count">Number of installments *</label>
+<input id="count" type="number" min="1" step="1" placeholder="e.g. 4">
+<label for="firstDate">First installment due date *</label>
+<input id="firstDate" type="date">
+<label for="interval">Interval</label>
+<select id="interval">
+<option value="monthly" selected>Monthly</option>
+<option value="biweekly">Every two weeks</option>
+<option value="weekly">Weekly</option>
+</select>
+<label for="down">Down payment (optional, paid up front)</label>
+<input id="down" type="number" min="0" step="0.01" placeholder="e.g. 200">
+<label for="currency">Currency (optional)</label>
+<input id="currency" type="text" placeholder="e.g. USD">
+<button id="check" type="button">Build schedule</button>
+<button id="copy" type="button">Copy result</button>
+<div id="result">Enter the invoice total, number of installments and first due date, then press “Build schedule”.</div>
+</section>
+<section>
+<h2>How it works</h2>
+<p>Amount to split = invoice total − down payment. Each installment = that amount ÷ number of installments, rounded down to the cent, and the last installment absorbs the remaining cents, so down payment + all installments = invoice total exactly. Monthly due dates keep the same day of the month where possible and clamp to the last day of shorter months (a schedule starting 31 January continues 28 February, then 31 March). Negative amounts, a non-positive or fractional installment count, a down payment that is not smaller than the total, and empty or invalid dates are rejected with an error instead of being silently adjusted.</p>
+</section>
+<section>
+<h2>FAQ</h2>
+<p><strong>Is my data uploaded?</strong> No. The calculation runs locally in your browser; no invoice data leaves this page.</p>
+<p><strong>Why is the last payment sometimes a cent or two different?</strong> Equal shares rarely land on exact cents. Putting the remainder on the last installment keeps every other payment identical and guarantees the schedule sums to the invoice total.</p>
+<p><strong>Is this an invoice generator?</strong> No — it is not an invoice generator. It only plans how an existing invoice could be paid in installments.</p>
+<p><strong>How do I extract many invoices at once?</strong> Try the free browser version of InvoiceSheet (one PDF to CSV) at <a href="https://potentially-jack-250.rehost.page/">potentially-jack-250.rehost.page</a>, or the full InvoiceSheet — batch-convert invoice PDFs to Excel locally — for $29 at <a href="https://payhip.com/b/RpDMK">payhip.com/b/RpDMK</a> or on Gumroad at <a href="https://bailey3039.gumroad.com/l/mgbptm">bailey3039.gumroad.com/l/mgbptm</a>. These are our own products.</p>
+</section>
+</main>
+<script>
+function addMonthsClamped(y, m, d, add) {
+  var totalMonths = (y * 12 + m) + add;
+  var ny = Math.floor(totalMonths / 12), nm = totalMonths % 12;
+  var lastDay = new Date(Date.UTC(ny, nm + 1, 0)).getUTCDate();
+  var nd = Math.min(d, lastDay);
+  return new Date(Date.UTC(ny, nm, nd)).toISOString().slice(0, 10);
+}
+function installmentSchedule(totalText, countText, firstDateText, interval, downText) {
+  var totalRaw = String(totalText === null || totalText === undefined ? "" : totalText).trim();
+  if (totalRaw === "") return {error: "Please enter the invoice total."};
+  var total = Number(totalRaw.replace(/,/g, ""));
+  if (!isFinite(total) || total <= 0) return {error: "Invoice total must be a valid amount greater than zero."};
+  var countRaw = String(countText === null || countText === undefined ? "" : countText).trim();
+  if (countRaw === "") return {error: "Please enter the number of installments."};
+  var count = Number(countRaw);
+  if (!isFinite(count) || count < 1 || Math.floor(count) !== count)
+    return {error: "Number of installments must be a positive whole number."};
+  var dateRaw = String(firstDateText || "").trim();
+  if (dateRaw === "") return {error: "Please enter the first installment due date."};
+  var dm = dateRaw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!dm) return {error: "First due date must be a valid date."};
+  var y = Number(dm[1]), mo = Number(dm[2]) - 1, d = Number(dm[3]);
+  var check = new Date(Date.UTC(y, mo, d));
+  if (check.getUTCFullYear() !== y || check.getUTCMonth() !== mo || check.getUTCDate() !== d)
+    return {error: "First due date must be a valid date."};
+  if (["weekly", "biweekly", "monthly"].indexOf(interval) === -1)
+    return {error: "Interval must be weekly, every two weeks, or monthly."};
+  var downRaw = String(downText === null || downText === undefined ? "" : downText).trim();
+  var down = 0;
+  if (downRaw !== "") {
+    down = Number(downRaw.replace(/,/g, ""));
+    if (!isFinite(down) || down < 0) return {error: "Down payment must be a valid non-negative amount."};
+  }
+  var totalCents = Math.round(total * 100), downCents = Math.round(down * 100);
+  if (downCents >= totalCents) return {error: "The down payment must be smaller than the invoice total."};
+  var splitCents = totalCents - downCents;
+  var eachCents = Math.floor(splitCents / count);
+  var rows = [];
+  for (var i = 0; i < count; i++) {
+    var cents = i === count - 1 ? splitCents - eachCents * (count - 1) : eachCents;
+    var date;
+    if (interval === "monthly") date = addMonthsClamped(y, mo, d, i);
+    else date = new Date(Date.UTC(y, mo, d) + i * (interval === "weekly" ? 7 : 14) * 86400000).toISOString().slice(0, 10);
+    rows.push({n: i + 1, date: date, amount: cents / 100});
+  }
+  return {total: totalCents / 100, down: downCents / 100, count: count, interval: interval, rows: rows};
+}
+if (typeof document !== "undefined") {
+  document.getElementById("check").addEventListener("click", function() {
+    var cur = document.getElementById("currency").value.trim();
+    var r = installmentSchedule(document.getElementById("total").value,
+      document.getElementById("count").value, document.getElementById("firstDate").value,
+      document.getElementById("interval").value, document.getElementById("down").value);
+    var el = document.getElementById("result");
+    if (r.error) { el.textContent = r.error; return; }
+    var u = cur ? " " + cur : "";
+    var out = ["Invoice total: " + r.total.toFixed(2) + u];
+    if (r.down > 0) out.push("Down payment (up front): " + r.down.toFixed(2) + u);
+    r.rows.forEach(function(row) {
+      out.push("Installment " + row.n + " — due " + row.date + ": " + row.amount.toFixed(2) + u);
+    });
+    el.textContent = out.join("\n");
+  });
+  document.getElementById("copy").addEventListener("click", function() {
+    var text = document.getElementById("result").textContent;
+    if (navigator.clipboard) navigator.clipboard.writeText(text);
+  });
+}
+</script>
+</body>
+</html>
