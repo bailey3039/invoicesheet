@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invoice Amount in Words Converter — Free, In-Browser</title>
+<meta name="description" content="Convert an invoice amount to English words (e.g. 1234.56 → One thousand two hundred thirty-four and 56/100 dollars). Free, runs locally in your browser, no upload.">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Invoice Amount in Words Converter","applicationCategory":"FinanceApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Convert invoice amounts to English words locally in your browser. No upload."}
+</script>
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1a1a2e;background:#f7f8fa;line-height:1.6}
+main{max-width:760px;margin:0 auto;padding:48px 20px}
+h1{font-size:2rem;margin:0 0 8px}.tag{font-size:1.1rem;color:#444}
+section{background:#fff;border-radius:12px;padding:24px;margin:24px 0;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+label{display:block;font-weight:600;margin:12px 0 4px}
+input,select{font-size:1.1rem;padding:10px;border:1px solid #bbb;border-radius:8px;width:100%;box-sizing:border-box}
+button{background:#111;color:#fff;border:0;padding:12px 22px;border-radius:8px;font-weight:600;cursor:pointer;margin-top:16px}
+#result{font-size:1.25rem;font-weight:600;background:#f0f7f2;border:1px solid #0a7d3b;border-radius:8px;padding:16px;margin-top:20px;min-height:1.6em}
+.cta{display:inline-block;background:#111;color:#fff;padding:12px 22px;border-radius:8px;text-decoration:none;font-weight:600;margin:8px 8px 8px 0}
+.cta.free{background:#fff;color:#0a7d3b;border:2px solid #0a7d3b}
+footer{max-width:760px;margin:0 auto;padding:24px 20px 48px;color:#555;font-size:.95rem}
+</style>
+</head>
+<body>
+<main>
+<h1>Invoice Amount in Words Converter</h1>
+<p class="tag">Type an invoice total and get it spelled out in English words — the way checks and invoices write it. Everything is calculated locally in your browser; nothing is uploaded.</p>
+<section>
+<label for="amount">Amount</label>
+<input id="amount" type="number" min="0" step="0.01" value="1234.56" inputmode="decimal">
+<label for="currency">Currency</label>
+<select id="currency">
+<option value="USD" selected>USD — dollars</option>
+<option value="EUR">EUR — euros</option>
+<option value="GBP">GBP — pounds</option>
+</select>
+<div id="result" aria-live="polite"></div>
+<button id="copy" type="button">Copy result</button>
+<p id="copied" role="status"></p>
+</section>
+<section>
+<h2>Examples</h2>
+<ul>
+<li>0 → Zero and 00/100 dollars</li>
+<li>1234.56 → One thousand two hundred thirty-four and 56/100 dollars</li>
+<li>1000000.01 → One million and 01/100 dollars</li>
+</ul>
+<h2>FAQ</h2>
+<p><strong>Is my amount uploaded anywhere?</strong> No. The conversion runs entirely in this browser tab; no data leaves your computer.</p>
+<p><strong>How are cents written?</strong> As a fraction of 100, e.g. “and 56/100 dollars”, the standard check/invoice convention.</p>
+<p><strong>Which currencies?</strong> USD (dollars), EUR (euros) and GBP (pounds).</p>
+</section>
+<section>
+<h2>Working with invoice PDFs?</h2>
+<p>InvoiceSheet turns a folder of supplier invoice PDFs into one clean Excel workbook — batch PDF-to-Excel conversion that runs locally, so your financial files never leave your computer. It is a converter for invoices you already have, not an invoice generator.</p>
+<p><a class="cta free" href="https://potentially-jack-250.rehost.page/">Try the free browser version</a>
+<a class="cta" href="https://payhip.com/b/RpDMK">Get the full toolkit — $29 one-time</a></p>
+</section>
+</main>
+<footer>
+<p>Disclosure: this free tool is provided by InvoiceSheet Tools; the full toolkit above is our own paid product ($29 one-time on Payhip). <a href="./">InvoiceSheet home</a></p>
+</footer>
+<script>
+var ONES=["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen"];
+var TENS=["","","twenty","thirty","forty","fifty","sixty","seventy","eighty","ninety"];
+var SCALES=["","thousand","million","billion","trillion"];
+var CURRENCIES={USD:["dollar","dollars"],EUR:["euro","euros"],GBP:["pound","pounds"]};
+function under1000(n){
+  var parts=[];
+  if(n>=100){parts.push(ONES[Math.floor(n/100)]+" hundred");n%=100;}
+  if(n>=20){var t=TENS[Math.floor(n/10)];if(n%10)t+="-"+ONES[n%10];parts.push(t);}
+  else if(n>0){parts.push(ONES[n]);}
+  return parts.join(" ");
+}
+function intToWords(n){
+  if(n===0)return "zero";
+  var groups=[],scale=0;
+  while(n>0){
+    var g=n%1000;
+    if(g>0)groups.unshift(under1000(g)+(SCALES[scale]?" "+SCALES[scale]:""));
+    n=Math.floor(n/1000);scale++;
+  }
+  return groups.join(" ");
+}
+function amountInWords(value,currency){
+  var names=CURRENCIES[currency]||CURRENCIES.USD;
+  var totalCents=Math.round(Math.abs(Number(value)||0)*100);
+  var whole=Math.floor(totalCents/100),cents=totalCents%100;
+  var words=intToWords(whole);
+  words=words.charAt(0).toUpperCase()+words.slice(1);
+  var centsStr=(cents<10?"0":"")+cents;
+  return words+" and "+centsStr+"/100 "+(whole===1&&cents===0?names[0]:names[1]);
+}
+function update(){
+  var v=document.getElementById("amount").value;
+  var c=document.getElementById("currency").value;
+  document.getElementById("result").textContent=amountInWords(v,c);
+}
+if(typeof document!=="undefined"){
+  document.getElementById("amount").addEventListener("input",update);
+  document.getElementById("currency").addEventListener("change",update);
+  document.getElementById("copy").addEventListener("click",function(){
+    var text=document.getElementById("result").textContent;
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){
+        document.getElementById("copied").textContent="Copied.";
+      });
+    }
+  });
+  update();
+}
+</script>
+</body>
+</html>
