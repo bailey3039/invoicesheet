@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invoice Currency Conversion Calculator — Convert an Invoice Amount at Your Own Rate, Free &amp; Local</title>
+<meta name="description" content="Convert an invoice amount between currencies using an exchange rate you enter yourself: multiply or divide by the rate, rounded to the cent, with the formula shown. No live rates, free, local, nothing uploaded.">
+<link rel="canonical" href="https://bailey3039.github.io/invoicesheet/currency-conversion.html">
+<meta property="og:title" content="Invoice Currency Conversion Calculator — Free, Local, No Upload">
+<meta property="og:description" content="Check a foreign-currency invoice amount in your own currency at the rate you enter, with the arithmetic shown step by step.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bailey3039.github.io/invoicesheet/currency-conversion.html">
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1a1a2e;background:#f7f8fa;line-height:1.6}
+main{max-width:760px;margin:0 auto;padding:48px 20px}
+h1{font-size:2rem;margin:0 0 8px}.tag{color:#444}
+section{background:#fff;border-radius:12px;padding:24px;margin:24px 0;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+label{display:block;margin:14px 0 4px;font-weight:600}
+input,select{width:100%;box-sizing:border-box;padding:10px;border:1px solid #bbb;border-radius:8px;font:inherit}
+button{background:#111;color:#fff;border:0;padding:12px 22px;border-radius:8px;font-weight:600;cursor:pointer;margin:16px 8px 0 0}
+#result{white-space:pre-wrap;background:#f0f4f0;border-radius:8px;padding:16px;margin-top:16px}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Invoice Currency Conversion Calculator","applicationCategory":"FinanceApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+</script>
+</head>
+<body>
+<main>
+<h1>Invoice Currency Conversion Calculator — Free, Local, No Upload</h1>
+<p class="tag">Convert an invoice amount from one currency to another using an <strong>exchange rate you enter yourself</strong> — for example to check what a foreign-currency supplier invoice comes to in your bookkeeping currency. <strong>This page does not provide live exchange rates</strong>: use the official rate for the invoice or booking date from your bank, tax authority or accounting policy. Everything is calculated locally in your browser — nothing is uploaded. This page is a calculator only; it is not an invoice generator and not a live exchange-rate service.</p>
+<section>
+<label for="amount">Invoice amount *</label>
+<input id="amount" type="number" min="0" step="0.01" placeholder="e.g. 1250.00">
+<label for="from">From currency code *</label>
+<input id="from" type="text" placeholder="e.g. EUR">
+<label for="to">To currency code *</label>
+<input id="to" type="text" placeholder="e.g. USD">
+<label for="rate">Exchange rate you are using *</label>
+<input id="rate" type="number" min="0" step="any" placeholder="e.g. 1.08">
+<label for="direction">How the rate applies</label>
+<select id="direction">
+<option value="multiply" selected>Multiply: converted = amount × rate</option>
+<option value="divide">Divide: converted = amount ÷ rate</option>
+</select>
+<button id="check" type="button">Convert</button>
+<button id="copy" type="button">Copy result</button>
+<div id="result">Enter the invoice amount, both currency codes and your exchange rate, then press “Convert”.</div>
+</section>
+<section>
+<h2>How it works</h2>
+<p>Depending on how your rate is quoted, the converted amount is either amount × rate or amount ÷ rate; pick the direction that matches your rate quote (for example, EUR 1 = USD 1.08 means multiply a EUR amount by 1.08 to get USD, while a rate quoted as “1 USD = 0.93 EUR” means divide a EUR amount by 0.93 to get USD). The result is rounded to the cent (two decimal places) and the full formula is shown so you can check it against your ledger. A negative amount, a rate that is zero or negative, empty fields and empty currency codes are rejected with an error instead of being silently adjusted. The rate is yours to supply — this page never fetches a market rate, so always confirm the official rate for the relevant date before booking.</p>
+</section>
+<section>
+<h2>FAQ</h2>
+<p><strong>Does this page use live exchange rates?</strong> No — it is not a live exchange-rate service. You enter the rate yourself; use the official rate for the invoice or booking date.</p>
+<p><strong>Is my data uploaded?</strong> No. The calculation runs locally in your browser; no invoice data leaves this page.</p>
+<p><strong>Multiply or divide?</strong> It depends on how the rate is quoted. If 1 unit of the invoice currency equals the rate in your currency, multiply. If 1 unit of your currency equals the rate in the invoice currency, divide. The formula shown in the result lets you sanity-check the direction.</p>
+<p><strong>Is this an invoice generator?</strong> No — it is not an invoice generator. It only converts an amount on an existing invoice between currencies.</p>
+<p><strong>How do I extract many invoices at once?</strong> Try the free browser version of InvoiceSheet (one PDF to CSV) at <a href="https://potentially-jack-250.rehost.page/">potentially-jack-250.rehost.page</a>, or the full InvoiceSheet — batch-convert invoice PDFs to Excel locally — for $29 at <a href="https://payhip.com/b/RpDMK">payhip.com/b/RpDMK</a> or on Gumroad at <a href="https://bailey3039.gumroad.com/l/mgbptm">bailey3039.gumroad.com/l/mgbptm</a>. These are our own products.</p>
+</section>
+</main>
+<script>
+function convertCurrency(amountText, fromText, toText, rateText, direction) {
+  var amountRaw = String(amountText === null || amountText === undefined ? "" : amountText).trim();
+  if (amountRaw === "") return {error: "Please enter the invoice amount."};
+  var amount = Number(amountRaw.replace(/,/g, ""));
+  if (!isFinite(amount) || amount < 0) return {error: "Invoice amount must be a valid non-negative amount."};
+  var from = String(fromText || "").trim().toUpperCase();
+  if (from === "") return {error: "Please enter the source currency code."};
+  if (!/^[A-Z]{2,10}$/.test(from)) return {error: "Source currency code must be letters only, e.g. EUR."};
+  var to = String(toText || "").trim().toUpperCase();
+  if (to === "") return {error: "Please enter the target currency code."};
+  if (!/^[A-Z]{2,10}$/.test(to)) return {error: "Target currency code must be letters only, e.g. USD."};
+  var rateRaw = String(rateText === null || rateText === undefined ? "" : rateText).trim();
+  if (rateRaw === "") return {error: "Please enter the exchange rate you are using."};
+  var rate = Number(rateRaw.replace(/,/g, ""));
+  if (!isFinite(rate) || rate <= 0) return {error: "Exchange rate must be a valid number greater than zero."};
+  if (["multiply", "divide"].indexOf(direction) === -1)
+    return {error: "Direction must be multiply or divide."};
+  var raw = direction === "multiply" ? amount * rate : amount / rate;
+  var converted = Math.round(raw * 100) / 100;
+  var op = direction === "multiply" ? "×" : "÷";
+  return {amount: amount, from: from, to: to, rate: rate, direction: direction,
+    converted: converted,
+    formula: amount.toFixed(2) + " " + from + " " + op + " " + rate + " = " + converted.toFixed(2) + " " + to};
+}
+if (typeof document !== "undefined") {
+  document.getElementById("check").addEventListener("click", function() {
+    var r = convertCurrency(document.getElementById("amount").value,
+      document.getElementById("from").value, document.getElementById("to").value,
+      document.getElementById("rate").value, document.getElementById("direction").value);
+    var el = document.getElementById("result");
+    if (r.error) { el.textContent = r.error; return; }
+    el.textContent = [
+      "Invoice amount: " + r.amount.toFixed(2) + " " + r.from,
+      "Your exchange rate: " + r.rate + " (" + (r.direction === "multiply" ? "multiply" : "divide") + ")",
+      "Formula: " + r.formula,
+      "Converted amount: " + r.converted.toFixed(2) + " " + r.to,
+      "Note: rate supplied by you — confirm the official rate for the invoice/booking date before booking."
+    ].join("\n");
+  });
+  document.getElementById("copy").addEventListener("click", function() {
+    var text = document.getElementById("result").textContent;
+    if (navigator.clipboard) navigator.clipboard.writeText(text);
+  });
+}
+</script>
+</body>
+</html>
