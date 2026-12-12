@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invoice Partial Payment &amp; Balance Checker — Free, Local, No Upload</title>
+<meta name="description" content="Enter an invoice total and the payments received to see the percentage paid, the remaining balance and whether the invoice is unpaid, partly paid, paid in full or overpaid — locally in your browser. Nothing is uploaded.">
+<link rel="canonical" href="https://bailey3039.github.io/invoicesheet/invoice-balance.html">
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1a1a2e;background:#f7f8fa;line-height:1.6}
+main{max-width:760px;margin:0 auto;padding:48px 20px}
+h1{font-size:2rem;margin:0 0 8px}.tag{color:#444}
+section{background:#fff;border-radius:12px;padding:24px;margin:24px 0;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+label{display:block;margin:14px 0 4px;font-weight:600}
+input,textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid #bbb;border-radius:8px;font:inherit}
+button{background:#111;color:#fff;border:0;padding:12px 22px;border-radius:8px;font-weight:600;cursor:pointer;margin:16px 8px 0 0}
+#result{white-space:pre-wrap;background:#f0f4f0;border-radius:8px;padding:16px;margin-top:16px}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Invoice Partial Payment & Balance Checker","applicationCategory":"FinanceApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+</script>
+</head>
+<body>
+<main>
+<h1>Invoice Partial Payment &amp; Balance Checker — Free, Local, No Upload</h1>
+<p class="tag">Enter an invoice total and the payments received so far to see the percentage paid, the remaining balance and the status — <strong>unpaid</strong>, <strong>partly paid</strong>, <strong>paid in full</strong> or <strong>overpaid</strong> — with a suggested next action. Everything is calculated locally in your browser — nothing is uploaded. This page is a checker only; it is not an invoice generator.</p>
+<section>
+<label for="total">Invoice total *</label>
+<input id="total" type="number" min="0" step="0.01" placeholder="e.g. 1200">
+<label for="payments">Payments received (one amount per line; leave empty if none)</label>
+<textarea id="payments" rows="4" placeholder="e.g.&#10;400&#10;250.50"></textarea>
+<label for="currency">Currency (optional)</label>
+<input id="currency" type="text" placeholder="e.g. USD">
+<button id="check" type="button">Check balance</button>
+<button id="copy" type="button">Copy result</button>
+<div id="result">Fill in the invoice total and press “Check balance”.</div>
+</section>
+<section>
+<h2>How it works</h2>
+<p>Paid = sum of the payment lines. Remaining balance = invoice total − paid. Paid percentage = paid ÷ total × 100. No payments means unpaid; a positive remaining balance means partly paid; a zero balance means paid in full; payments above the total mean the invoice is overpaid and the excess should be refunded or credited.</p>
+</section>
+<section>
+<h2>FAQ</h2>
+<p><strong>Is my data uploaded?</strong> No. The calculation runs locally in your browser; no invoice data leaves this page.</p>
+<p><strong>Is this an invoice generator?</strong> No — it is not an invoice generator. It only checks the payment status of an existing invoice.</p>
+<p><strong>How do I extract many invoices at once?</strong> Try the free browser version of InvoiceSheet (one PDF to CSV) at <a href="https://potentially-jack-250.rehost.page/">potentially-jack-250.rehost.page</a>, or the full InvoiceSheet — batch-convert invoice PDFs to Excel locally — for $29 at <a href="https://payhip.com/b/RpDMK">payhip.com/b/RpDMK</a> or on Gumroad at <a href="https://bailey3039.gumroad.com/l/mgbptm">bailey3039.gumroad.com/l/mgbptm</a>. These are our own products.</p>
+</section>
+</main>
+<script>
+function computeBalance(total, paymentsText) {
+  var t = Number(total);
+  if (!isFinite(t) || t <= 0) return {error: "Please enter a valid invoice total greater than zero."};
+  var lines = String(paymentsText || "").split(/\r?\n/).map(function(s){return s.trim();}).filter(function(s){return s !== "";});
+  var paid = 0;
+  for (var i = 0; i < lines.length; i++) {
+    var v = Number(lines[i].replace(/,/g, ""));
+    if (!isFinite(v) || v < 0) return {error: "Payment line " + (i + 1) + " is not a valid non-negative amount."};
+    paid += v;
+  }
+  paid = Math.round(paid * 100) / 100;
+  var balance = Math.round((t - paid) * 100) / 100;
+  var pct = Math.round((paid / t) * 10000) / 100;
+  var status, action;
+  if (paid === 0) { status = "Unpaid"; action = "No payment received yet — send a reminder before the due date."; }
+  else if (balance > 0) { status = "Partly paid"; action = "Chase the remaining balance and confirm the payment schedule for the rest."; }
+  else if (balance === 0) { status = "Paid in full"; action = "Mark the invoice as settled; no further action needed."; }
+  else { status = "Overpaid"; action = "Refund or credit the overpaid amount to the customer."; }
+  return {total: t, paid: paid, balance: balance, pct: pct, status: status, action: action, count: lines.length};
+}
+if (typeof document !== "undefined") {
+  document.getElementById("check").addEventListener("click", function() {
+    var cur = document.getElementById("currency").value.trim();
+    var r = computeBalance(document.getElementById("total").value, document.getElementById("payments").value);
+    var el = document.getElementById("result");
+    if (r.error) { el.textContent = r.error; return; }
+    var u = cur ? " " + cur : "";
+    el.textContent = "Status: " + r.status + "\nInvoice total: " + r.total.toFixed(2) + u +
+      "\nPaid (" + r.count + " payment" + (r.count === 1 ? "" : "s") + "): " + r.paid.toFixed(2) + u + " (" + r.pct + "%)" +
+      "\nRemaining balance: " + r.balance.toFixed(2) + u + "\nSuggested action: " + r.action;
+  });
+  document.getElementById("copy").addEventListener("click", function() {
+    var text = document.getElementById("result").textContent;
+    if (navigator.clipboard) navigator.clipboard.writeText(text);
+  });
+}
+</script>
+</body>
+</html>
