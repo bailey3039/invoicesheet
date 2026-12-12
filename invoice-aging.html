@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invoice Aging Bucket Checker — Free, Local, No Upload</title>
+<meta name="description" content="Check which aging bucket an invoice falls into — current, 1-30, 31-60, 61-90 or 90+ days overdue — locally in your browser. Nothing is uploaded.">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Invoice Aging Bucket Checker","applicationCategory":"BusinessApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+</script>
+<style>body{font-family:system-ui,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;line-height:1.55}label{display:block;margin:.7rem 0 .2rem}input,select{width:100%;padding:.5rem;box-sizing:border-box}button{padding:.6rem 1.1rem;margin:.8rem .5rem 0 0;cursor:pointer}#result{white-space:pre-wrap;background:#f4f4f5;padding:1rem;border-radius:8px;margin-top:1rem}</style>
+</head>
+<body>
+<h1>Invoice Aging Bucket Checker</h1>
+<p>Enter an invoice due date to see its aging bucket instantly: <strong>Current (not yet due)</strong>, <strong>1–30</strong>, <strong>31–60</strong>, <strong>61–90</strong> or <strong>90+ days overdue</strong>, with a suggested next action. Everything is calculated locally in your browser — nothing is uploaded. This page is a checker only; it is not an invoice generator.</p>
+<label for="dueDate">Due date *</label><input type="date" id="dueDate">
+<label for="issueDate">Issue date (optional)</label><input type="date" id="issueDate">
+<label for="amount">Amount (optional)</label><input type="number" id="amount" min="0" step="0.01" placeholder="e.g. 1080.00">
+<label for="currency">Currency (optional)</label>
+<select id="currency"><option value="">—</option><option>USD</option><option>EUR</option><option>GBP</option><option>CNY</option><option>HKD</option></select>
+<label for="refDate">Reference date (defaults to today)</label><input type="date" id="refDate">
+<button id="checkBtn" type="button">Check aging bucket</button>
+<button id="copyBtn" type="button">Copy result</button>
+<div id="result" aria-live="polite">Fill in the due date and press “Check aging bucket”.</div>
+<h2>How the buckets work</h2>
+<p>Days overdue = reference date − due date. Due today or later is Current; then 1–30, 31–60, 61–90, and 90+ days overdue. Aging buckets are the standard way accounts-receivable reports group unpaid invoices so the oldest, riskiest balances get chased first.</p>
+<h2>FAQ</h2>
+<p><strong>Is my data uploaded?</strong> No. The calculation runs locally in your browser; no invoice data leaves this page.</p>
+<p><strong>Is this an invoice generator?</strong> No — it is not an invoice generator. It only classifies an existing invoice by age.</p>
+<p><strong>How do I extract many invoices at once?</strong> Try the free browser version of InvoiceSheet (one PDF to CSV) at <a href="https://potentially-jack-250.rehost.page/">potentially-jack-250.rehost.page</a>, or the full InvoiceSheet — batch-convert invoice PDFs to Excel locally — for $29 at <a href="https://payhip.com/b/RpDMK">payhip.com/b/RpDMK</a> or on Gumroad at <a href="https://bailey3039.gumroad.com/l/mgbptm">bailey3039.gumroad.com/l/mgbptm</a>.</p>
+<script>
+function parseDay(s){if(!s)return null;var p=s.split("-");if(p.length!==3)return null;var d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]));return isNaN(d)?null:d;}
+function computeAging(dueStr,refStr){
+  var due=parseDay(dueStr),ref=parseDay(refStr);
+  if(!due||!ref)return{error:"Please enter a valid due date."};
+  var overdueDays=Math.round((ref-due)/86400000);
+  var bucket,action;
+  if(overdueDays<=0){bucket="Current (not yet due)";action="No chase needed yet; schedule a reminder before the due date.";}
+  else if(overdueDays<=30){bucket="1-30 days overdue";action="Send a friendly payment reminder with the invoice attached.";}
+  else if(overdueDays<=60){bucket="31-60 days overdue";action="Follow up firmly; confirm the invoice was received and ask for a payment date.";}
+  else if(overdueDays<=90){bucket="61-90 days overdue";action="Escalate to the client's finance contact; consider pausing further work.";}
+  else{bucket="90+ days overdue";action="Treat as high risk: final notice, payment plan, or collections.";}
+  return{overdueDays:overdueDays,bucket:bucket,action:action};
+}
+function run(){
+  var due=document.getElementById("dueDate").value;
+  var ref=document.getElementById("refDate").value||new Date().toISOString().slice(0,10);
+  var r=computeAging(due,ref);
+  var out;
+  if(r.error){out=r.error;}
+  else{
+    var lines=["Due date: "+due,"Reference date: "+ref,
+      r.overdueDays<=0?("Days until due: "+(-r.overdueDays)):("Days overdue: "+r.overdueDays),
+      "Aging bucket: "+r.bucket,"Suggested action: "+r.action];
+    var amt=document.getElementById("amount").value,cur=document.getElementById("currency").value;
+    if(amt)lines.splice(2,0,"Amount: "+(cur?cur+" ":"")+amt);
+    var iss=document.getElementById("issueDate").value;
+    if(iss)lines.splice(1,0,"Issue date: "+iss);
+    out=lines.join("\n");
+  }
+  document.getElementById("result").textContent=out;
+  return out;
+}
+document.getElementById("checkBtn").addEventListener("click",run);
+document.getElementById("copyBtn").addEventListener("click",function(){
+  var t=document.getElementById("result").textContent;
+  if(navigator.clipboard)navigator.clipboard.writeText(t);
+});
+</script>
+</body>
+</html>
