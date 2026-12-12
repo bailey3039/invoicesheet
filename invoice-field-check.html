@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invoice Field Completeness Checker — Free, In-Browser</title>
+<meta name="description" content="Check whether an invoice has all the key fields — invoice number, dates, supplier, tax ID, amounts, tax, currency and due date — and get a completeness score with a missing-field list. Free, runs locally in your browser, no upload.">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Invoice Field Completeness Checker","applicationCategory":"FinanceApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Score invoice field completeness locally in your browser and list missing fields. No upload."}
+</script>
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1a1a2e;background:#f7f8fa;line-height:1.6}
+main{max-width:760px;margin:0 auto;padding:48px 20px}
+h1{font-size:2rem;margin:0 0 8px}.tag{font-size:1.1rem;color:#444}
+section{background:#fff;border-radius:12px;padding:24px;margin:24px 0;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+label{display:block;font-weight:600;margin:14px 0 4px}
+input,select{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #c9ced6;border-radius:8px;font-size:1rem}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:560px){.row{grid-template-columns:1fr}}
+button{background:#111;color:#fff;border:0;padding:12px 22px;border-radius:8px;font-weight:600;cursor:pointer;margin:16px 8px 0 0}
+button.secondary{background:#fff;color:#111;border:2px solid #111}
+#result{white-space:pre-wrap;background:#f0f4f1;border-radius:8px;padding:16px;margin-top:16px;display:none}
+.cta{display:inline-block;background:#111;color:#fff;padding:12px 22px;border-radius:8px;text-decoration:none;font-weight:600;margin:8px 8px 8px 0}
+.cta.free{background:#fff;color:#0a7d3b;border:2px solid #0a7d3b}
+footer{max-width:760px;margin:0 auto;padding:24px 20px 48px;color:#555;font-size:.95rem}
+</style>
+</head>
+<body>
+<main>
+<h1>Invoice Field Completeness Checker</h1>
+<p class="tag">Before you book or pay a supplier invoice, check it carries every key field. Fill in what the invoice shows — you get an instant completeness score and a list of what is missing. Everything runs locally in your browser; nothing is uploaded.</p>
+<p><strong>Note:</strong> this page only checks an invoice you already have. It is not an invoice generator and does not create invoices.</p>
+
+<section>
+<h2>Check an invoice</h2>
+<div class="row">
+<div><label for="invoiceNumber">Invoice number</label><input id="invoiceNumber" type="text" placeholder="e.g. INV-2026-0042"></div>
+<div><label for="issueDate">Issue date</label><input id="issueDate" type="date"></div>
+</div>
+<div class="row">
+<div><label for="supplier">Supplier name</label><input id="supplier" type="text" placeholder="e.g. Acme Supplies Ltd"></div>
+<div><label for="taxId">Supplier tax ID / VAT number</label><input id="taxId" type="text" placeholder="e.g. DE123456789"></div>
+</div>
+<div class="row">
+<div><label for="buyer">Buyer name</label><input id="buyer" type="text" placeholder="Your company name as shown"></div>
+<div><label for="currency">Currency</label>
+<select id="currency">
+<option value="">— select —</option>
+<option>USD</option><option>EUR</option><option>GBP</option><option>CNY</option>
+<option>JPY</option><option>AUD</option><option>CAD</option><option>CHF</option>
+</select></div>
+</div>
+<div class="row">
+<div><label for="subtotal">Subtotal (before tax)</label><input id="subtotal" type="number" step="0.01" min="0" placeholder="1000.00"></div>
+<div><label for="taxAmount">Tax amount</label><input id="taxAmount" type="number" step="0.01" min="0" placeholder="80.00"></div>
+</div>
+<div class="row">
+<div><label for="total">Total amount</label><input id="total" type="number" step="0.01" min="0" placeholder="1080.00"></div>
+<div><label for="dueDate">Due date</label><input id="dueDate" type="date"></div>
+</div>
+<button id="checkBtn" type="button">Check completeness</button>
+<button id="copyBtn" type="button" class="secondary">Copy result</button>
+<div id="result" aria-live="polite"></div>
+</section>
+
+<section>
+<h2>Why completeness matters</h2>
+<p>Missing invoice numbers, tax IDs or due dates are the usual reason an invoice bounces back from accounting or fails a tax audit. A 30-second field check before booking saves a round of emails with the supplier — and when you have a whole folder of invoice PDFs, extracting these fields by hand is exactly the tedious part.</p>
+<p>InvoiceSheet turns a folder of supplier invoice PDFs into one clean Excel workbook — batch PDF-to-Excel conversion that runs locally, so your financial files never leave your computer. It is a converter for invoices you already have, not an invoice generator.</p>
+<p><a class="cta free" href="https://potentially-jack-250.rehost.page/">Try the free browser version</a>
+<a class="cta" href="https://payhip.com/b/RpDMK">Get the full toolkit — $29 one-time</a>
+<a class="cta" href="https://bailey3039.gumroad.com/l/mgbptm">Also on Gumroad — $29</a></p>
+</section>
+
+<section>
+<h2>FAQ</h2>
+<p><strong>Is anything uploaded?</strong> No. The check runs entirely in your browser tab; the values you type never leave your device.</p>
+<p><strong>Does this page create invoices?</strong> No. It only scores the completeness of an existing invoice's fields. It is not an invoice generator.</p>
+<p><strong>What counts as complete?</strong> All 10 key fields present: invoice number, issue date, supplier, supplier tax ID, buyer, currency, subtotal, tax amount, total and due date. The checker also warns if subtotal + tax does not match the total, or if the due date is before the issue date.</p>
+<p><strong>How do I check many invoices at once?</strong> Use the free browser version for a single PDF, or the $29 InvoiceSheet toolkit to convert a whole folder of invoice PDFs to Excel locally, with totals reconciliation and duplicate detection.</p>
+</section>
+</main>
+<footer>
+<p><a href="./">InvoiceSheet</a> — invoice PDFs to Excel, locally and privately.</p>
+</footer>
+<script>
+var FIELDS=[
+["invoiceNumber","Invoice number"],
+["issueDate","Issue date"],
+["supplier","Supplier name"],
+["taxId","Supplier tax ID / VAT number"],
+["buyer","Buyer name"],
+["currency","Currency"],
+["subtotal","Subtotal (before tax)"],
+["taxAmount","Tax amount"],
+["total","Total amount"],
+["dueDate","Due date"]
+];
+function checkInvoice(values){
+  var missing=[],present=0;
+  FIELDS.forEach(function(f){
+    var v=values[f[0]];
+    if(v===undefined||v===null||String(v).trim()===""){missing.push(f[1]);}
+    else{present++;}
+  });
+  var score=Math.round(present/FIELDS.length*100);
+  var warnings=[];
+  var sub=parseFloat(values.subtotal),tax=parseFloat(values.taxAmount),tot=parseFloat(values.total);
+  if(!isNaN(sub)&&!isNaN(tax)&&!isNaN(tot)&&Math.abs(sub+tax-tot)>0.01){
+    warnings.push("Subtotal + tax ("+(sub+tax).toFixed(2)+") does not match total ("+tot.toFixed(2)+").");
+  }
+  if(values.issueDate&&values.dueDate&&values.dueDate<values.issueDate){
+    warnings.push("Due date is before the issue date.");
+  }
+  return{score:score,present:present,totalFields:FIELDS.length,missing:missing,warnings:warnings};
+}
+function formatResult(r){
+  var lines=["Invoice completeness: "+r.score+"% ("+r.present+"/"+r.totalFields+" fields present)"];
+  if(r.missing.length){lines.push("Missing: "+r.missing.join(", "));}
+  else{lines.push("Missing: none — all key fields present.");}
+  r.warnings.forEach(function(w){lines.push("Warning: "+w);});
+  return lines.join("\n");
+}
+if(typeof document!=="undefined"){
+  var lastText="";
+  document.getElementById("checkBtn").addEventListener("click",function(){
+    var values={};
+    FIELDS.forEach(function(f){values[f[0]]=document.getElementById(f[0]).value;});
+    lastText=formatResult(checkInvoice(values));
+    var box=document.getElementById("result");
+    box.textContent=lastText;box.style.display="block";
+  });
+  document.getElementById("copyBtn").addEventListener("click",function(){
+    if(!lastText){document.getElementById("checkBtn").click();}
+    if(navigator.clipboard){navigator.clipboard.writeText(lastText);}
+  });
+}
+if(typeof module!=="undefined"&&module.exports){module.exports={checkInvoice:checkInvoice,formatResult:formatResult,FIELDS:FIELDS};}
+</script>
+</body>
+</html>
