@@ -76,6 +76,8 @@ InvoiceSheet Lite for VS Code: https://marketplace.visualstudio.com/items?itemNa
 
 LibHunt project page: https://www.libhunt.com/r/invoicesheet?utm_source=github&utm_medium=readme&utm_campaign=readme_libhunt
 
+GitHub Action (CI): https://github.com/marketplace/actions/invoicesheet-extract-lite?utm_source=github&utm_medium=readme&utm_campaign=readme_gh_action
+
 Free lite tier in VS Code; full toolkit $29: https://payhip.com/b/RpDMK and $39 bundle: https://bailey3039.gumroad.com/l/pfjeif
 
 ## JSR lite package (Deno / JS)
