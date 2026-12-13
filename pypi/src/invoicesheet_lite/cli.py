@@ -6,16 +6,36 @@ Usage: invoicesheet-lite <pdf_folder> [-o output.xlsx]
 """
 
 FREE_LIMIT = 10
-__version__ = "0.1.1"
+__version__ = "0.1.2"
 import argparse, re, sys
 from pathlib import Path
 
 DATE_RE = re.compile(r"(\d{4}-\d{2}-\d{2}|\d{2}/\d{2}/\d{4}|\d{2} [A-Z][a-z]{2} \d{4})")
 INV_RE = re.compile(r"(?:Invoice\s*No|Invoice #)[\s:]*([A-Z0-9\-]{3,})", re.I)
 INV_SHORT_RE = re.compile(r"\b(INV-[A-Z0-9\-]{3,})", re.I)
-TOTAL_RE = re.compile(r"(?<!Sub)(?:Grand\s+)?Total[\s:]*\$?\s*([\d,]+\.\d{2})", re.I)
-TAX_RE = re.compile(r"Tax(?:\s*\(\d+%\))?[\s:]*\$?\s*([\d,]+\.\d{2})", re.I)
-SUBTOTAL_RE = re.compile(r"Subtotal[\s:]*\$?\s*([\d,]+\.\d{2})", re.I)
+AMT = r"(?:\$|EUR|€)?\s*(\d[\d.,]*\d|\d)"
+TOTAL_RE = re.compile(r"(?<!Sub)(?:Grand\s+)?Total[\s:]*" + AMT, re.I)
+TAX_RE = re.compile(r"Tax(?:\s*\(\d+%\))?[\s:]*" + AMT, re.I)
+SUBTOTAL_RE = re.compile(r"Subtotal[\s:]*" + AMT, re.I)
+
+def parse_amount(s):
+    """USD 1,234.56 and EUR 1.234,56 / 119,00 -> float; None if unparsable."""
+    if not s:
+        return None
+    s = s.strip().rstrip('.,')
+    try:
+        if ',' in s and '.' in s:
+            if s.rfind(',') > s.rfind('.'):  # EUR: dot=thousands, comma=decimal
+                return float(s.replace('.', '').replace(',', '.'))
+            return float(s.replace(',', ''))  # USD
+        if ',' in s:
+            head, _, tail = s.rpartition(',')
+            if len(tail) == 2:  # EUR decimal comma
+                return float(head.replace('.', '') + '.' + tail)
+            return float(s.replace(',', ''))  # USD thousands, no decimals
+        return float(s)
+    except ValueError:
+        return None
 VENDOR_RE = re.compile(r"Vendor[\s:]*([^\n\r]+)", re.I)
 
 def extract_text(path):
@@ -38,7 +58,7 @@ def parse_invoice(path):
         if m and not any(k in m.group(1).lower() for k in ("description", "subtotal", "tax", "total")):
             items.append((m.group(1).strip(), int(m.group(2)), float(m.group(3).replace(",", "")), float(m.group(4).replace(",", ""))))
     def f(x):
-        return float(x.replace(",", "")) if x else None
+        return parse_amount(x)
     return {"file": Path(path).name, "vendor": vendor, "invoice_no": inv_no, "date": date,
             "subtotal": f(subtotal), "tax": f(tax), "total": f(total), "items": items, "text": text}
 

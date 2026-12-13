@@ -115,3 +115,37 @@ export function summarizeInvoices(
       : {}),
   };
 }
+
+/**
+ * Parse an invoice amount written in US or European format.
+ * Accepts USD-style `1,234.56` and EUR-style `1.234,56` / `119,00`,
+ * with an optional `$`, `EUR` or `€` prefix. Returns `null` when the
+ * text is not a parseable amount. Note: the currency itself is not
+ * retained, so do not sum amounts of different currencies together.
+ * @example
+ * ```ts
+ * import { parseAmount } from "@bailey3039/invoicesheet-lite";
+ * parseAmount("EUR 1.234,56"); // 1234.56
+ * parseAmount("$1,234.56"); // 1234.56
+ * parseAmount("119,00"); // 119
+ * ```
+ */
+export function parseAmount(text: string): number | null {
+  const s = text.trim().replace(/^(?:\$|EUR|€)\s*/i, "").replace(/[.,]+$/, "");
+  if (!/^\d[\d.,]*$/.test(s)) return null;
+  let normalized: string;
+  if (s.includes(",") && s.includes(".")) {
+    normalized = s.lastIndexOf(",") > s.lastIndexOf(".")
+      ? s.replaceAll(".", "").replace(",", ".")
+      : s.replaceAll(",", "");
+  } else if (s.includes(",")) {
+    const tail = s.slice(s.lastIndexOf(",") + 1);
+    normalized = tail.length === 2
+      ? s.slice(0, s.lastIndexOf(",")).replaceAll(".", "") + "." + tail
+      : s.replaceAll(",", "");
+  } else {
+    normalized = s;
+  }
+  const value = Number(normalized);
+  return Number.isFinite(value) ? value : null;
+}
