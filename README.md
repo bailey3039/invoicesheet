@@ -44,6 +44,17 @@ invoicesheet-lite .\my-invoices -o invoices.xlsx
 
 Same free lite tier (up to 10 PDF files per run). Bucket: https://github.com/bailey3039/scoop-bucket
 
+## Install the free lite CLI (asdf, macOS / Linux)
+
+```bash
+asdf plugin add invoicesheet https://github.com/bailey3039/asdf-invoicesheet
+asdf install invoicesheet 0.1.0
+asdf global invoicesheet 0.1.0
+invoicesheet-lite ./my-invoices -o invoices.xlsx
+```
+
+Same free lite tier (up to 10 PDF files per run). Plugin: https://github.com/bailey3039/asdf-invoicesheet
+
 ## Container image (GHCR / Docker Hub)
 
 ```bash
