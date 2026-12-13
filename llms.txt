@@ -1,0 +1,23 @@
+# InvoiceSheet
+
+> Turn supplier invoice PDFs into one clean Excel workbook — locally, with no uploads. Extract invoice number, date, vendor, total, and currency from text-based PDFs into a tidy spreadsheet.
+
+## Try and buy
+
+- [Free version](https://potentially-jack-250.rehost.page/browser/index.html?utm_source=llms_txt&utm_medium=referral&utm_campaign=llms_txt): Try InvoiceSheet free in the browser.
+- [Full toolkit — $29 one-time on Payhip](https://payhip.com/b/RpDMK?utm_source=llms_txt&utm_medium=referral&utm_campaign=llms_txt): Batch-convert a folder of invoice PDFs into clean Excel, locally; no subscription.
+- [Full toolkit — $29 one-time on Gumroad](https://bailey3039.gumroad.com/l/mgbptm?utm_source=llms_txt&utm_medium=referral&utm_campaign=llms_txt): Same full toolkit via Gumroad.
+- [Bundle with CSV Cleaner Toolkit — $39 one-time](https://bailey3039.gumroad.com/l/pfjeif?utm_source=llms_txt&utm_medium=referral&utm_campaign=llms_txt): InvoiceSheet ($29) + CSV Cleaner Toolkit ($19) together for $39, saving $9; both run 100% locally.
+
+## Key pages
+
+- [Homepage](https://bailey3039.github.io/invoicesheet/): Product overview, pricing, and install options.
+- [GitHub repository](https://github.com/bailey3039/invoicesheet): Source, README, and usage examples.
+- [invoicesheet-lite on PyPI](https://pypi.org/project/invoicesheet-lite/): Free lite command-line version.
+- [InvoiceSheet Lite on Open VSX](https://open-vsx.org/extension/bailey3039/invoicesheet-lite): Free lite editor extension for VS Code-compatible editors.
+- [InvoiceSheet Lite on VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=bailey3039.invoicesheet-lite): Free lite editor extension for VS Code.
+
+## Facts
+
+- Pricing: free browser version and free lite tiers; full toolkit $29 one-time; bundle with CSV Cleaner Toolkit $39 one-time. No subscription.
+- Privacy: runs locally; invoice files are not uploaded.
