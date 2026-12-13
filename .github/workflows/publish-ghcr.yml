@@ -23,7 +23,7 @@ jobs:
       - name: Build image
         run: |
           docker build -t ghcr.io/bailey3039/invoicesheet-lite:latest \
-                       -t ghcr.io/bailey3039/invoicesheet-lite:0.1.0 .
+                       -t ghcr.io/bailey3039/invoicesheet-lite:0.1.1 .
       - name: Smoke test (12 PDFs in, free limit 10 processed)
         run: |
           python3 docker/smoke_test.py gen /tmp/invoices
@@ -40,6 +40,6 @@ jobs:
       - name: Push image
         run: |
           docker push ghcr.io/bailey3039/invoicesheet-lite:latest
-          docker push ghcr.io/bailey3039/invoicesheet-lite:0.1.0
+          docker push ghcr.io/bailey3039/invoicesheet-lite:0.1.1
           docker inspect --format='{{index .RepoDigests 0}}' \
             ghcr.io/bailey3039/invoicesheet-lite:latest
