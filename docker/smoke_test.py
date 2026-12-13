@@ -43,7 +43,9 @@ def gen(folder):
 def verify(xlsx):
     with zipfile.ZipFile(xlsx) as z:
         sheet = z.read("xl/worksheets/sheet1.xml").decode()
-        shared = z.read("xl/sharedStrings.xml").decode()
+        # openpyxl writes inline strings by default: search all XML parts
+        shared = "".join(z.read(n).decode("utf-8", "ignore")
+                         for n in z.namelist() if n.endswith(".xml"))
     rows = sheet.count("<row ")
     assert rows == 11, f"expected header + 10 invoices (free limit), got {rows} rows"
     assert "Acme Ltd" in shared, "vendor not parsed"
