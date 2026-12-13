@@ -6,6 +6,7 @@ Stop typing invoices into Excel by hand. Turn a whole folder of supplier invoice
 
 - **Full toolkit — $29 one-time (Payhip):** https://payhip.com/b/RpDMK?utm_source=github&utm_medium=readme&utm_campaign=github_invoice
 - **Also on Gumroad:** https://bailey3039.gumroad.com/l/mgbptm
+- **Save with the $39 bundle:** InvoiceSheet ($29) + CSV Cleaner Toolkit ($19) = $48 separately, bundle $39 (save $9): https://bailey3039.gumroad.com/l/pfjeif?utm_source=github&utm_medium=readme&utm_campaign=invoice_readme_bundle
 
 ## What you get
 
