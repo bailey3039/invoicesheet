@@ -53,6 +53,12 @@ docker pull docker.io/bailey3039/invoicesheet-lite:latest
 
 Same free lite tier (up to 10 PDF files per run), 100% local.
 
+## Editor extension (Open VSX, free lite)
+
+InvoiceSheet Lite for VS Code-compatible editors: https://open-vsx.org/extension/bailey3039/invoicesheet-lite?utm_source=github&utm_medium=readme&utm_campaign=readme_install
+
+Free lite tier in your editor; full toolkit $29: https://payhip.com/b/RpDMK and $39 bundle: https://bailey3039.gumroad.com/l/pfjeif
+
 ## JSR lite package (Deno / JS)
 
 `@bailey3039/invoicesheet-lite` dedupes invoice rows by vendor + invoice
