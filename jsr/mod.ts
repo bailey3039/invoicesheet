@@ -49,6 +49,8 @@ export interface InvoiceSummary {
   taxSum: number;
   /** Sum of totals of kept invoices, rounded to cents. */
   totalSum: number;
+  /** Upgrade entry, present only when invoices were truncated by the lite limit. */
+  upgradeNotice?: string;
 }
 function round2(n: number): number {
   return Math.round(n * 100) / 100;
@@ -85,13 +87,25 @@ export function summarizeInvoices(
     }
   }
   const kept = unique.slice(0, maxInvoices);
+  const truncated = unique.length - kept.length;
   const mismatches = kept.filter((r) =>
     Math.abs(r.subtotal + r.tax - r.total) > tolerance
   );
   return {
     kept,
     duplicatesDropped,
-    truncated: unique.length - kept.length,
+    truncated,
+    ...(truncated > 0
+      ? {
+        upgradeNotice:
+          `Free lite tier keeps at most ${maxInvoices} invoices per run; ` +
+          `${truncated} invoice(s) were truncated. Full InvoiceSheet toolkit ` +
+          `($29 one-time, batch PDFs to Excel): ` +
+          `https://payhip.com/b/RpDMK?utm_source=jsr&utm_campaign=jsr_invoice ` +
+          `Bundle with CSV Cleaner Toolkit ($39, save $9): ` +
+          `https://bailey3039.gumroad.com/l/pfjeif?utm_source=jsr&utm_campaign=jsr_invoice`,
+      }
+      : {}),
     mismatches,
     subtotalSum: round2(kept.reduce((s, r) => s + r.subtotal, 0)),
     taxSum: round2(kept.reduce((s, r) => s + r.tax, 0)),
