@@ -70,6 +70,12 @@ InvoiceSheet Lite for VS Code-compatible editors: https://open-vsx.org/extension
 
 Free lite tier in your editor; full toolkit $29: https://payhip.com/b/RpDMK and $39 bundle: https://bailey3039.gumroad.com/l/pfjeif
 
+## Editor extension (VS Code Marketplace, free lite)
+
+InvoiceSheet Lite for VS Code: https://marketplace.visualstudio.com/items?itemName=bailey3039.invoicesheet-lite&utm_source=github&utm_medium=readme&utm_campaign=readme_install
+
+Free lite tier in VS Code; full toolkit $29: https://payhip.com/b/RpDMK and $39 bundle: https://bailey3039.gumroad.com/l/pfjeif
+
 ## JSR lite package (Deno / JS)
 
 `@bailey3039/invoicesheet-lite` dedupes invoice rows by vendor + invoice
