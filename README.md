@@ -14,15 +14,31 @@ Stop typing invoices into Excel by hand. Turn a whole folder of supplier invoice
 - Excel template + step-by-step tutorial + 3 sample invoices
 - Free browser version: single PDF → CSV, 100% in-browser
 
+## Install the free lite CLI (PyPI)
+
+```bash
+pip install invoicesheet-lite
+invoicesheet-lite ./my-invoices -o invoices.xlsx
+```
+
+Free lite tier: up to 10 PDF files per run, basic fields, 100% local.
+Package page: https://pypi.org/project/invoicesheet-lite/
+
 ## JSR lite package (Deno / JS)
 
 `@bailey3039/invoicesheet-lite` dedupes invoice rows by vendor + invoice
 number, checks subtotal + tax against the stated total, and sums everything
 up — locally, no uploads. Free lite tier: up to 10 invoices per run.
 
+```bash
+deno add jsr:@bailey3039/invoicesheet-lite
+```
+
 ```ts
 import { summarizeInvoices } from "@bailey3039/invoicesheet-lite";
 ```
+
+Package page: https://jsr.io/@bailey3039/invoicesheet-lite
 
 - **Free single-file browser version:** https://intensely-oreo-211.rehost.page/
 - **Full InvoiceSheet — $29 one-time:** https://payhip.com/b/RpDMK?utm_source=jsr&utm_campaign=jsr_invoice
