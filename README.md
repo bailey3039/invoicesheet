@@ -34,6 +34,14 @@ invoicesheet-lite ./my-invoices -o invoices.xlsx
 
 Same free lite tier (up to 10 PDF files per run). Tap: https://github.com/bailey3039/homebrew-tap
 
+## Run the free lite CLI with Docker (GHCR)
+
+```bash
+docker pull ghcr.io/bailey3039/invoicesheet-lite:latest
+```
+
+Same free lite tier (up to 10 PDF files per run), runs locally in a container. Package: https://github.com/bailey3039/invoicesheet/pkgs/container/invoicesheet-lite
+
 ## JSR lite package (Deno / JS)
 
 `@bailey3039/invoicesheet-lite` dedupes invoice rows by vendor + invoice
