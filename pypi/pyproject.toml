@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "invoicesheet-lite"
+version = "0.1.0"
+description = "InvoiceSheet Lite: convert up to 10 invoice PDFs to an Excel workbook locally (free lite tier)"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+dependencies = ["pypdf", "openpyxl"]
+keywords = ["invoice", "pdf", "excel", "xlsx", "bookkeeping", "accounting"]
+classifiers = [
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Topic :: Office/Business :: Financial :: Accounting",
+]
+
+[project.scripts]
+invoicesheet-lite = "invoicesheet_lite.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/bailey3039/invoicesheet"
+"Full version ($29)" = "https://payhip.com/b/RpDMK?utm_source=pypi&utm_campaign=pypi_invoice"
+
+[tool.setuptools.packages.find]
+where = ["src"]
