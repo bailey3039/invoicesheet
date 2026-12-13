@@ -34,10 +34,21 @@ invoicesheet-lite ./my-invoices -o invoices.xlsx
 
 Same free lite tier (up to 10 PDF files per run). Tap: https://github.com/bailey3039/homebrew-tap
 
-## Container image (GHCR)
+## Install the free lite CLI (Scoop, Windows)
+
+```powershell
+scoop bucket add bailey3039 https://github.com/bailey3039/scoop-bucket
+scoop install invoicesheet-lite
+invoicesheet-lite .\my-invoices -o invoices.xlsx
+```
+
+Same free lite tier (up to 10 PDF files per run). Bucket: https://github.com/bailey3039/scoop-bucket
+
+## Container image (GHCR / Docker Hub)
 
 ```bash
 docker pull ghcr.io/bailey3039/invoicesheet-lite:latest
+docker pull docker.io/bailey3039/invoicesheet-lite:latest
 ```
 
 Same free lite tier (up to 10 PDF files per run), 100% local.
