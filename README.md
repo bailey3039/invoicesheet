@@ -24,6 +24,16 @@ invoicesheet-lite ./my-invoices -o invoices.xlsx
 Free lite tier: up to 10 PDF files per run, basic fields, 100% local.
 Package page: https://pypi.org/project/invoicesheet-lite/
 
+## Install the free lite CLI (Homebrew, macOS / Linux)
+
+```bash
+brew tap bailey3039/tap
+brew install invoicesheet-lite
+invoicesheet-lite ./my-invoices -o invoices.xlsx
+```
+
+Same free lite tier (up to 10 PDF files per run). Tap: https://github.com/bailey3039/homebrew-tap
+
 ## JSR lite package (Deno / JS)
 
 `@bailey3039/invoicesheet-lite` dedupes invoice rows by vendor + invoice
