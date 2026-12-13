@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "invoicesheet-lite"
-version = "0.1.0"
+version = "0.1.1"
 description = "InvoiceSheet Lite: convert up to 10 invoice PDFs to an Excel workbook locally (free lite tier)"
 readme = "README.md"
 license = { text = "MIT" }

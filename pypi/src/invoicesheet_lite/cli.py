@@ -6,7 +6,7 @@ Usage: invoicesheet-lite <pdf_folder> [-o output.xlsx]
 """
 
 FREE_LIMIT = 10
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 import argparse, re, sys
 from pathlib import Path
 
@@ -51,6 +51,7 @@ def main():
     if len(pdfs) > FREE_LIMIT:
         print(f"Free lite limit: {FREE_LIMIT} PDFs per run (found {len(pdfs)}); processing the first {FREE_LIMIT}.")
         print("Full version ($29, unlimited): https://payhip.com/b/RpDMK?utm_source=pypi&utm_campaign=pypi_invoice")
+        print("Bundle with CSV Cleaner Toolkit ($19): both for $39 at https://bailey3039.gumroad.com/l/pfjeif?utm_source=pypi&utm_medium=cli&utm_campaign=invoice_cli_overlimit_bundle")
         pdfs = pdfs[:FREE_LIMIT]
     if not pdfs:
         print("No PDFs found in", args.folder); sys.exit(1)
