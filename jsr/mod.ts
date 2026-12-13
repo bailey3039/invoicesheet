@@ -49,8 +49,11 @@ export interface InvoiceSummary {
   taxSum: number;
   /** Sum of totals of kept invoices, rounded to cents. */
   totalSum: number;
-  /** Upgrade entry, present only when invoices were truncated by the lite limit. */
-  upgradeNotice?: string;
+  /**
+   * Set only when the default free lite limit truncated invoices:
+   * where to get the full toolkit without the 10-invoice cap.
+   */
+  upgradeHint?: string;
 }
 function round2(n: number): number {
   return Math.round(n * 100) / 100;
@@ -95,20 +98,20 @@ export function summarizeInvoices(
     kept,
     duplicatesDropped,
     truncated,
-    ...(truncated > 0
-      ? {
-        upgradeNotice:
-          `Free lite tier keeps at most ${maxInvoices} invoices per run; ` +
-          `${truncated} invoice(s) were truncated. Full InvoiceSheet toolkit ` +
-          `($29 one-time, batch PDFs to Excel): ` +
-          `https://payhip.com/b/RpDMK?utm_source=jsr&utm_campaign=jsr_invoice ` +
-          `Bundle with CSV Cleaner Toolkit ($39, save $9): ` +
-          `https://bailey3039.gumroad.com/l/pfjeif?utm_source=jsr&utm_campaign=jsr_invoice`,
-      }
-      : {}),
     mismatches,
     subtotalSum: round2(kept.reduce((s, r) => s + r.subtotal, 0)),
     taxSum: round2(kept.reduce((s, r) => s + r.tax, 0)),
     totalSum: round2(kept.reduce((s, r) => s + r.total, 0)),
+    ...(truncated > 0 && options.maxInvoices === undefined
+      ? {
+        upgradeHint:
+          "Free lite limit reached: " + truncated +
+          " invoice(s) truncated (10 per run). Full InvoiceSheet toolkit " +
+          "($29 one-time, batch PDFs to Excel, no cap): " +
+          "https://payhip.com/b/RpDMK?utm_source=jsr&utm_campaign=jsr_invoice" +
+          " — bundle with CSV Cleaner Toolkit ($39): " +
+          "https://bailey3039.gumroad.com/l/pfjeif?utm_source=jsr&utm_campaign=jsr_invoice",
+      }
+      : {}),
   };
 }
