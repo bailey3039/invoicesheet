@@ -1,0 +1,13 @@
+{
+    "exports": "./jsr/mod.ts",
+    "license": "MIT",
+    "name": "@bailey3039/invoicesheet-lite",
+    "publish": {
+        "include": [
+            "jsr.json",
+            "jsr/mod.ts",
+            "README.md"
+        ]
+    },
+    "version": "0.1.0"
+}

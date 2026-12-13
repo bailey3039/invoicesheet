@@ -13,3 +13,17 @@ Stop typing invoices into Excel by hand. Turn a whole folder of supplier invoice
 - Batch tool: folder of PDFs → Excel with Invoices + Review sheets, totals reconciliation, duplicate detection
 - Excel template + step-by-step tutorial + 3 sample invoices
 - Free browser version: single PDF → CSV, 100% in-browser
+
+## JSR lite package (Deno / JS)
+
+`@bailey3039/invoicesheet-lite` dedupes invoice rows by vendor + invoice
+number, checks subtotal + tax against the stated total, and sums everything
+up — locally, no uploads. Free lite tier: up to 10 invoices per run.
+
+```ts
+import { summarizeInvoices } from "@bailey3039/invoicesheet-lite";
+```
+
+- **Free single-file browser version:** https://intensely-oreo-211.rehost.page/
+- **Full InvoiceSheet — $29 one-time:** https://payhip.com/b/RpDMK?utm_source=jsr&utm_campaign=jsr_invoice
+- **$39 bundle (InvoiceSheet + CSV Cleaner Toolkit, save $9):** https://bailey3039.gumroad.com/l/pfjeif?utm_source=jsr&utm_campaign=jsr_invoice
