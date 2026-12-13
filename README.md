@@ -18,6 +18,9 @@ Stop typing invoices into Excel by hand. Turn a whole folder of supplier invoice
 
 ```bash
 pip install invoicesheet-lite
+pipx install invoicesheet-lite
+uvx invoicesheet-lite
+mise use pypi:invoicesheet-lite
 invoicesheet-lite ./my-invoices -o invoices.xlsx
 ```
 
