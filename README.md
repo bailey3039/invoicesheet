@@ -74,6 +74,8 @@ Free lite tier in your editor; full toolkit $29: https://payhip.com/b/RpDMK and 
 
 InvoiceSheet Lite for VS Code: https://marketplace.visualstudio.com/items?itemName=bailey3039.invoicesheet-lite&utm_source=github&utm_medium=readme&utm_campaign=readme_install
 
+LibHunt project page: https://www.libhunt.com/r/invoicesheet?utm_source=github&utm_medium=readme&utm_campaign=readme_libhunt
+
 Free lite tier in VS Code; full toolkit $29: https://payhip.com/b/RpDMK and $39 bundle: https://bailey3039.gumroad.com/l/pfjeif
 
 ## JSR lite package (Deno / JS)
