@@ -13,7 +13,7 @@ from pathlib import Path
 DATE_RE = re.compile(r"(\d{4}-\d{2}-\d{2}|\d{2}/\d{2}/\d{4}|\d{2} [A-Z][a-z]{2} \d{4})")
 INV_RE = re.compile(r"(?:Invoice\s*No|Invoice #)[\s:]*([A-Z0-9\-]{3,})", re.I)
 INV_SHORT_RE = re.compile(r"\b(INV-[A-Z0-9\-]{3,})", re.I)
-AMT = r"(?:\$|EUR|€)?\s*(\d[\d.,]*\d|\d)"
+AMT = r"(?:\$|EUR|\u20ac)?\s*(\d[\d.,]*\d|\d)"
 TOTAL_RE = re.compile(r"(?<!Sub)(?:Grand\s+)?Total[\s:]*" + AMT, re.I)
 TAX_RE = re.compile(r"Tax(?:\s*\(\d+%\))?[\s:]*" + AMT, re.I)
 SUBTOTAL_RE = re.compile(r"Subtotal[\s:]*" + AMT, re.I)
@@ -25,14 +25,14 @@ def parse_amount(s):
     s = s.strip().rstrip('.,')
     try:
         if ',' in s and '.' in s:
-            if s.rfind(',') > s.rfind('.'):  # EUR: dot=thousands, comma=decimal
+            if s.rfind(',') > s.rfind('.'):
                 return float(s.replace('.', '').replace(',', '.'))
-            return float(s.replace(',', ''))  # USD
+            return float(s.replace(',', ''))
         if ',' in s:
             head, _, tail = s.rpartition(',')
-            if len(tail) == 2:  # EUR decimal comma
+            if len(tail) == 2:
                 return float(head.replace('.', '') + '.' + tail)
-            return float(s.replace(',', ''))  # USD thousands, no decimals
+            return float(s.replace(',', ''))
         return float(s)
     except ValueError:
         return None
